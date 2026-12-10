@@ -1,4 +1,6 @@
 <?php
+session_start();
+
 $host = 'localhost';
 $dbname = 'glowin_db';
 $user = 'root'; // Change if necessary

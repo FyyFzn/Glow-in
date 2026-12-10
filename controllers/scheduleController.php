@@ -24,13 +24,13 @@ else if ($method == "POST") {
     $available_date = $input['available_date'];
     $start_time = $input['start_time'];
     $end_time = $input['end_time'];
-    $status = isset($input['status']) ? $input['status'] : 'tersedia';
+    $status = isset($input['status']) ? $input['status'] : 'available';
 
     $query = "INSERT INTO schedules (spesialis_id, available_date, start_time, end_time, status) VALUES (?, ?, ?, ?, ?)";
     $stmt = $pdo->prepare($query);
     $stmt->execute([$spesialis_id, $available_date, $start_time, $end_time, $status]);
 
-    echo json_encode(["success" => true, "message" => "Jadwal berhasil ditambahkan"]);
+    echo json_encode(["success" => true, "message" => "Schedule added successfully"]);
 } 
 else if ($method == "PUT") {
     $input = json_decode(file_get_contents("php://input"), true);
@@ -44,12 +44,12 @@ else if ($method == "PUT") {
     $stmt = $pdo->prepare($query);
     $stmt->execute([$available_date, $start_time, $end_time, $status, $id]);
 
-    echo json_encode(["success" => true, "message" => "Jadwal berhasil diubah"]);
+    echo json_encode(["success" => true, "message" => "Schedule updated successfully"]);
 } 
 else if ($method == "DELETE") {
     $stmt = $pdo->prepare("DELETE FROM schedules WHERE id = ?");
     $stmt->execute([$id]);
 
-    echo json_encode(["success" => true, "message" => "Jadwal berhasil dihapus"]);
+    echo json_encode(["success" => true, "message" => "Schedule deleted successfully"]);
 }
 ?>

@@ -114,6 +114,10 @@ function reportCurrentPost() {
     window.location.href = `report.php?post_id=${postId}`;
 }
 
+function reportComment(commentId) {
+    window.location.href = `report.php?comment_id=${commentId}`;
+}
+
 async function loadPostDetail() {
     const res = await fetch(`../controllers/postController.php?id=${postId}`, {
         headers: { 'Authorization': 'Bearer ' + apiKey }
@@ -178,17 +182,18 @@ async function loadCommentsDetail() {
     container.innerHTML = '';
     comments.forEach(c => {
         const isOwner = c.user_id == currentUserId;
-        let delBtn = '';
+        let actionBtns = '';
         if (isOwner) {
-            delBtn = `<button class="detail-comment-delete" onclick="deleteCommentDetail(${c.id})">Hapus</button>`;
+            actionBtns += `<button class="detail-comment-delete" onclick="deleteCommentDetail(${c.id})">Hapus</button>`;
         }
+        actionBtns += `<button class="detail-comment-report" onclick="reportComment(${c.id})">Lapor</button>`;
         container.innerHTML += `
         <div class="detail-comment-item">
             <img src="${c.profile_pic}" class="detail-comment-avatar" alt="Avatar">
             <div class="detail-comment-content">
                 <div class="detail-comment-author">${c.username}</div>
                 <div class="detail-comment-text">${c.comment_text}</div>
-                ${delBtn}
+                <div class="detail-comment-actions">${actionBtns}</div>
             </div>
         </div>`;
     });

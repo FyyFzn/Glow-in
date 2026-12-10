@@ -28,9 +28,19 @@ function getAuthorizationHeader() {
 
 function checkApiKey() {
     global $pdo;
+
+    // Priority 1: Session-based auth (works for logged-in web users)
+    if (isset($_SESSION['user_id'])) {
+        $stmt = $pdo->prepare("SELECT id, role FROM users WHERE id = ?");
+        $stmt->execute([$_SESSION['user_id']]);
+        $user = $stmt->fetch(PDO::FETCH_ASSOC);
+        if ($user) return $user;
+    }
+
+    // Priority 2: Authorization header (API key)
     $auth = getAuthorizationHeader();
-    $api_key = str_replace("Bearer ", "", $auth);
-    if (!$api_key) $api_key = $_GET["api_key"] ?? "";
+    $api_key = preg_replace("/^Bearer\s+/", "", $auth);
+    if (!$api_key) $api_key = $_SESSION['api_key'] ?? "";
 
     if (empty($api_key)) {
         http_response_code(401);

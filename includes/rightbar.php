@@ -5,6 +5,7 @@
         <div id="rightbar-search-dropdown" class="d-none" style="position: absolute; top: 100%; left: 0; right: 0; background: #FFFFFF; border-radius: 16px; box-shadow: 0 12px 35px rgba(0,0,0,0.18); margin-top: 8px; max-height: 320px; overflow-y: auto; border: 1px solid #E5E7EB; padding: 8px 0; z-index: 1000; text-align: left;">
         </div>
     </div>
+    <?php if (!isset($_SESSION['role']) || $_SESSION['role'] === 'postinger'): ?>
     <div class="leaderboard-card">
         <h3>Leaderboard</h3>
         <ul class="leaderboard-list" id="rightbar-leaderboard">
@@ -12,6 +13,7 @@
         </ul>
         <a href="leaderboard.php" class="view-full">View Full Leaderboard</a>
     </div>
+<?php endif; ?>
 </aside>
 
 <script>

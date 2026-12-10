@@ -1,19 +1,38 @@
 <?php
 require_once "middleware.php";
 $user = checkApiKey();
+
+// Admin-only endpoints
+if (($user['role'] ?? '') !== 'admin') {
+    http_response_code(403);
+    echo json_encode(["error" => "Admin only"]);
+    exit;
+}
+
 $method = $_SERVER["REQUEST_METHOD"];
+$action = $_GET["action"] ?? null;
 $id = $_GET["id"] ?? null;
 
 try {
     if ($method === "GET") {
-        if ($id) {
-            $stmt = $pdo->prepare("SELECT * FROM reports WHERE id = ?");
-            $stmt->execute([$id]);
-            $data = $stmt->fetch(PDO::FETCH_ASSOC);
-        } else {
-            $stmt = $pdo->query("SELECT * FROM reports");
-            $data = $stmt->fetchAll(PDO::FETCH_ASSOC);
-        }
+        // Default: fetch reports with details (join content)
+        $stmt = $pdo->query("
+            SELECT r.*, 
+                u.username as reporter_username,
+                u.profile_pic as reporter_avatar,
+                CASE 
+                    WHEN r.reported_type = 'user' THEN target_u.username
+                    WHEN r.reported_type = 'post' THEN LEFT(p.content, 100)
+                    WHEN r.reported_type = 'comment' THEN c.content
+                END as reported_content
+            FROM reports r
+            LEFT JOIN users u ON r.reporter_id = u.id
+            LEFT JOIN users target_u ON r.reported_type = 'user' AND r.reported_id = target_u.id
+            LEFT JOIN posts p ON r.reported_type = 'post' AND r.reported_id = p.id
+            LEFT JOIN comments c ON r.reported_type = 'comment' AND r.reported_id = c.id
+            ORDER BY r.created_at DESC
+        ");
+        $data = $stmt->fetchAll(PDO::FETCH_ASSOC);
         echo json_encode($data);
     } 
     elseif ($method === "POST") {

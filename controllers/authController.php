@@ -30,9 +30,9 @@ if ($method === 'POST') {
 
             $redirect = "../pages/home.php";
             if ($user['role'] === 'admin') {
-                $redirect = "../admin/index.php";
+                $redirect = "../pages/admin/index.php";
             } elseif ($user['role'] === 'spesialis') {
-                $redirect = "../spesialis/index.php";
+                $redirect = "../pages/spesialis/index.php";
             }
 
             if ($isJson) {

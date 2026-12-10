@@ -29,7 +29,7 @@ $sidebarAvatar = !empty($_SESSION['profile_pic']) ? $_SESSION['profile_pic'] : $
                     </div>
                     <span>Notifications</span>
                 </a>
-                <a href="javascript:void(0)" onclick="openChatChoicePopup(event)" class="nav-item <?= $current_page == 'chat.php' ? 'active' : '' ?>">
+                <a href="chat.php" class="nav-item <?= $current_page == 'chat.php' ? 'active' : '' ?>">
                     <i class="fa-regular fa-envelope"></i>
                     <span>Messages</span>
                 </a>
@@ -37,6 +37,22 @@ $sidebarAvatar = !empty($_SESSION['profile_pic']) ? $_SESSION['profile_pic'] : $
                     <i class="fa-solid fa-chart-simple"></i>
                     <span>Leaderboard</span>
                 </a>
+                <?php if (($_SESSION['role'] ?? '') === 'postinger'): ?>
+                <a href="my_bookings.php" class="nav-item <?= $current_page == 'my_bookings.php' ? 'active' : '' ?>">
+                    <i class="fa-solid fa-calendar-check"></i>
+                    <span>My Bookings</span>
+                </a>
+                <?php elseif (($_SESSION['role'] ?? '') === 'admin'): ?>
+                <a href="admin/reports.php" class="nav-item <?= strpos($current_page, 'admin/') !== false ? 'active' : '' ?>">
+                    <i class="fa-solid fa-shield-halved"></i>
+                    <span>Reports</span>
+                </a>
+                <?php elseif (($_SESSION['role'] ?? '') === 'spesialis'): ?>
+                <a href="spesialis/schedule.php" class="nav-item <?= strpos($current_page, 'spesialis/') !== false ? 'active' : '' ?>">
+                    <i class="fa-solid fa-calendar-check"></i>
+                    <span>Schedule</span>
+                </a>
+                <?php endif; ?>
                 <a href="profile.php" class="nav-item <?= $current_page == 'profile.php' ? 'active' : '' ?>">
                     <i class="fa-regular fa-user"></i>
                     <span>Profile</span>
@@ -63,81 +79,7 @@ $sidebarAvatar = !empty($_SESSION['profile_pic']) ? $_SESSION['profile_pic'] : $
             </div>
         </aside>
 
-<!-- CHAT CHOICE MODAL POPUP -->
-<div id="chatChoiceModal" class="chat-choice-modal">
-    <div class="chat-choice-backdrop" onclick="closeChatChoicePopup()"></div>
-    <div class="chat-choice-container">
-        <div class="chat-choice-header">
-            <h3>Pilih Tipe Chat</h3>
-            <button class="btn-close-modal" onclick="closeChatChoicePopup()"><i class="fa-solid fa-xmark"></i></button>
-        </div>
-        
-        <div class="chat-choice-grid">
-            
-            <!-- 1. AI -->
-            <div class="chat-type-card" onclick="handleChatPopupSelect('ai')">
-                <div class="chat-type-icon-box">
-                    <i class="fa-solid fa-robot"></i>
-                </div>
-                <span class="chat-type-label">AI</span>
-            </div>
 
-            <!-- 2. USER -->
-            <div class="chat-type-card" onclick="handleChatPopupSelect('user')">
-                <div class="chat-type-icon-box">
-                    <i class="fa-solid fa-user-group"></i>
-                </div>
-                <span class="chat-type-label">User</span>
-            </div>
-
-            <!-- 3. SPESIALIS -->
-            <div class="chat-type-card" onclick="handleChatPopupSelect('spesialis')">
-                <div class="chat-type-icon-box">
-                    <i class="fa-solid fa-briefcase-medical"></i>
-                </div>
-                <span class="chat-type-label">Spesialis</span>
-            </div>
-
-        </div>
-
-        <div id="chatPlaceholderToast" class="chat-placeholder-toast">Fitur ini akan segera hadir!</div>
-    </div>
-</div>
-
-<script>
-function openChatChoicePopup(e) {
-    if (e) e.preventDefault();
-    const modal = document.getElementById('chatChoiceModal');
-    if (modal) modal.classList.add('show');
-}
-
-function closeChatChoicePopup() {
-    const modal = document.getElementById('chatChoiceModal');
-    if (modal) modal.classList.remove('show');
-    const toast = document.getElementById('chatPlaceholderToast');
-    if (toast) toast.classList.remove('show');
-}
-
-function handleChatPopupSelect(type) {
-    if (type === 'user') {
-        window.location.href = 'chat.php';
-    } else if (type === 'ai') {
-        const toast = document.getElementById('chatPlaceholderToast');
-        if (toast) {
-            toast.textContent = 'Fitur Chat AI (Placeholder) - Akan segera hadir!';
-            toast.classList.add('show');
-            setTimeout(() => toast.classList.remove('show'), 3000);
-        }
-    } else if (type === 'spesialis') {
-        const toast = document.getElementById('chatPlaceholderToast');
-        if (toast) {
-            toast.textContent = 'Fitur Chat Spesialis (Placeholder) - Akan segera hadir!';
-            toast.classList.add('show');
-            setTimeout(() => toast.classList.remove('show'), 3000);
-        }
-    }
-}
-</script>
 
 <!-- REALTIME NOTIFICATION FLOATING BANNER -->
 <div id="realtimeNotifBanner" class="realtime-notif-banner">

@@ -43,7 +43,7 @@
     <section class="featured">
         <p>FEATURED IN</p>
         <div class="logos">
-            <span>Real-time Chat Feature</span>
+            <span>Chat Feature</span>
             <span>Positive Response System</span>
             <span>Report System</span>
             <span>Profanity Filter Feature</span>
@@ -53,7 +53,7 @@
     <!-- Features Section -->
     <section class="features container-cos">
         <div class="feature-card">
-            <h3>Real-time Chat Feature</h3>
+            <h3>Chat Feature</h3>
             <p>Memungkinkan pengguna menulis atau berbicara langsung saat butuh teman cerita.</p>
         </div>
         <div class="feature-card">
