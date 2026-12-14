@@ -8,10 +8,11 @@ $id = isset($_GET["id"]) ? $_GET["id"] : null;
 if ($method == "GET") {
     if ($id != null) {
         $query = "
-            SELECT posts.*, COALESCE(NULLIF(users.name, ''), users.username) AS username, users.profile_pic, users.is_anonymous AS user_is_anonymous,
+            SELECT posts.*, categories.name as category_name, COALESCE(NULLIF(users.name, ''), users.username) AS username, users.profile_pic, users.is_anonymous AS user_is_anonymous,
             (SELECT COUNT(*) FROM comments WHERE comments.post_id = posts.id) as comment_count,
             (SELECT COUNT(*) FROM likes WHERE likes.post_id = posts.id) as like_count
             FROM posts
+            LEFT JOIN categories ON posts.category_id = categories.id
             JOIN users ON posts.user_id = users.id
             WHERE posts.id = ?
         ";
@@ -33,10 +34,11 @@ if ($method == "GET") {
         $target_id = intval($_GET['user_id']);
         if ($target_id == $user['id']) {
             $query = "
-                SELECT posts.*, COALESCE(NULLIF(users.name, ''), users.username) AS username, users.profile_pic, users.is_anonymous AS user_is_anonymous,
+                SELECT posts.*, categories.name as category_name, COALESCE(NULLIF(users.name, ''), users.username) AS username, users.profile_pic, users.is_anonymous AS user_is_anonymous,
                 (SELECT COUNT(*) FROM comments WHERE comments.post_id = posts.id) as comment_count,
                 (SELECT COUNT(*) FROM likes WHERE likes.post_id = posts.id) as like_count
                 FROM posts
+                LEFT JOIN categories ON posts.category_id = categories.id
                 JOIN users ON posts.user_id = users.id
                 WHERE posts.user_id = ?
                 ORDER BY posts.created_at DESC
@@ -46,10 +48,11 @@ if ($method == "GET") {
             $data = $stmt->fetchAll(PDO::FETCH_ASSOC);
         } else {
             $query = "
-                SELECT posts.*, COALESCE(NULLIF(users.name, ''), users.username) AS username, users.profile_pic, users.is_anonymous AS user_is_anonymous,
+                SELECT posts.*, categories.name as category_name, COALESCE(NULLIF(users.name, ''), users.username) AS username, users.profile_pic, users.is_anonymous AS user_is_anonymous,
                 (SELECT COUNT(*) FROM comments WHERE comments.post_id = posts.id) as comment_count,
                 (SELECT COUNT(*) FROM likes WHERE likes.post_id = posts.id) as like_count
                 FROM posts
+                LEFT JOIN categories ON posts.category_id = categories.id
                 JOIN users ON posts.user_id = users.id
                 WHERE posts.user_id = ? AND posts.is_anonymous = 0 AND (users.is_anonymous IS NULL OR users.is_anonymous = 0)
                 ORDER BY posts.created_at DESC
@@ -60,10 +63,11 @@ if ($method == "GET") {
         }
     } else {
         $query = "
-            SELECT posts.*, COALESCE(NULLIF(users.name, ''), users.username) AS username, users.profile_pic, users.is_anonymous AS user_is_anonymous,
+            SELECT posts.*, categories.name as category_name, COALESCE(NULLIF(users.name, ''), users.username) AS username, users.profile_pic, users.is_anonymous AS user_is_anonymous,
             (SELECT COUNT(*) FROM comments WHERE comments.post_id = posts.id) as comment_count,
             (SELECT COUNT(*) FROM likes WHERE likes.post_id = posts.id) as like_count
             FROM posts
+            LEFT JOIN categories ON posts.category_id = categories.id
             JOIN users ON posts.user_id = users.id
             ORDER BY posts.created_at DESC
         ";
@@ -96,9 +100,10 @@ else if ($method == "POST") {
     $content = $input['content'];
     $image = isset($input['image']) ? $input['image'] : null;
     $is_anonymous = isset($input['is_anonymous']) ? intval($input['is_anonymous']) : 0;
+    $category_id = isset($input['category_id']) && $input['category_id'] !== '' ? intval($input['category_id']) : null;
 
-    $stmt = $pdo->prepare("INSERT INTO posts (user_id, content, image, is_anonymous) VALUES (?, ?, ?, ?)");
-    $stmt->execute([$user_id, $content, $image, $is_anonymous]);
+    $stmt = $pdo->prepare("INSERT INTO posts (user_id, content, image, is_anonymous, category_id) VALUES (?, ?, ?, ?, ?)");
+    $stmt->execute([$user_id, $content, $image, $is_anonymous, $category_id]);
 
     echo json_encode(["success" => true, "message" => "Postingan berhasil dibuat"]);
 } 
@@ -108,9 +113,10 @@ else if ($method == "PUT") {
     $content = $input['content'];
     $image = isset($input['image']) ? $input['image'] : null;
     $is_anonymous = isset($input['is_anonymous']) ? intval($input['is_anonymous']) : 0;
+    $category_id = isset($input['category_id']) && $input['category_id'] !== '' ? intval($input['category_id']) : null;
 
-    $stmt = $pdo->prepare("UPDATE posts SET content = ?, image = ?, is_anonymous = ? WHERE id = ?");
-    $stmt->execute([$content, $image, $is_anonymous, $id]);
+    $stmt = $pdo->prepare("UPDATE posts SET content = ?, image = ?, is_anonymous = ?, category_id = ? WHERE id = ?");
+    $stmt->execute([$content, $image, $is_anonymous, $category_id, $id]);
 
     echo json_encode(["success" => true, "message" => "Postingan berhasil diedit"]);
 } 

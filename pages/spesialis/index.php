@@ -81,7 +81,6 @@ if (!isset($_SESSION['user_id']) || $_SESSION['role'] !== 'spesialis') {
 
 <script>
     const apiKey = "<?= $_SESSION['api_key'] ?? '' ?>";
-    const spesialisId = <?= $_SESSION['user_id'] ?>;
 
     async function loadStats() {
         try {
@@ -92,14 +91,17 @@ if (!isset($_SESSION['user_id']) || $_SESSION['role'] !== 'spesialis') {
 
             const schedules = await schedRes.json();
             const bookings = await bookingRes.json();
+            if (!schedRes.ok || !bookingRes.ok || !Array.isArray(schedules) || !Array.isArray(bookings)) {
+                throw new Error('Gagal memuat ringkasan booking.');
+            }
 
-            const mySchedules = schedules.filter(s => s.spesialis_id == spesialisId);
-            const myScheduleIds = mySchedules.map(s => s.id);
-            const myBookings = bookings.filter(b => myScheduleIds.includes(parseInt(b.schedule_id)));
+            const mySchedules = schedules;
+            const myBookings = bookings;
 
-            const today = new Date().toISOString().split('T')[0];
-            const todayBookings = myBookings.filter(b => b.booking_date === today);
-            const pendingBookings = myBookings.filter(b => b.status === 'pending');
+            const now = new Date();
+            const today = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`;
+            const todayBookings = myBookings.filter(b => b.schedule_date === today && b.status === 'confirmed');
+            const pendingBookings = myBookings.filter(b => b.status === 'pending_specialist');
 
             document.getElementById('today-count').textContent = todayBookings.length;
             document.getElementById('pending-count').textContent = pendingBookings.length;

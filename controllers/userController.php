@@ -4,10 +4,17 @@ require_once "middleware.php";
 $user = checkApiKey();
 $method = $_SERVER["REQUEST_METHOD"];
 $user_id = isset($_GET["id"]) ? $_GET["id"] : null;
+$roleFilter = $_GET['role'] ?? null;
 
 if ($method == "GET") {
+    if ($roleFilter !== null && !in_array($roleFilter, ['postinger', 'spesialis'], true)) {
+        http_response_code(400);
+        echo json_encode(["error" => "Filter peran tidak valid"]);
+        exit;
+    }
+
     if ($user_id != null) {
-        $query = "SELECT id, username, name, bio, location, profile_pic, header_pic, profile_pos, header_pos, is_anonymous, created_at FROM users WHERE id = ?";
+        $query = "SELECT id, username, name, bio, location, profile_pic, header_pic, profile_pos, header_pos, is_anonymous, role, specialty_id, created_at FROM users WHERE id = ?";
         $stmt = $pdo->prepare($query);
         $stmt->execute([$user_id]);
         $data = $stmt->fetch(PDO::FETCH_ASSOC);
@@ -23,13 +30,26 @@ if ($method == "GET") {
     } else {
         if (isset($_GET['search']) && trim($_GET['search']) !== '') {
             $kw = "%" . trim($_GET['search']) . "%";
-            $query = "SELECT id, username, name, bio, location, profile_pic, header_pic, profile_pos, header_pos, is_anonymous, created_at FROM users WHERE username LIKE ? OR name LIKE ? ORDER BY username ASC LIMIT 15";
+            $query = "SELECT id, username, name, bio, location, profile_pic, header_pic, profile_pos, header_pos, is_anonymous, role, specialty_id, created_at FROM users WHERE (username LIKE ? OR name LIKE ?)";
+            $values = [$kw, $kw];
+            if ($roleFilter !== null) {
+                $query .= ' AND role = ?';
+                $values[] = $roleFilter;
+            }
+            $query .= ' ORDER BY username ASC LIMIT 15';
             $stmt = $pdo->prepare($query);
-            $stmt->execute([$kw, $kw]);
+            $stmt->execute($values);
             $data = $stmt->fetchAll(PDO::FETCH_ASSOC);
         } else {
-            $query = "SELECT id, username, name, bio, location, profile_pic, header_pic, profile_pos, header_pos, is_anonymous, created_at FROM users ORDER BY username ASC";
-            $stmt = $pdo->query($query);
+            $query = "SELECT id, username, name, bio, location, profile_pic, header_pic, profile_pos, header_pos, is_anonymous, role, specialty_id, created_at FROM users";
+            $values = [];
+            if ($roleFilter !== null) {
+                $query .= ' WHERE role = ?';
+                $values[] = $roleFilter;
+            }
+            $query .= ' ORDER BY username ASC';
+            $stmt = $pdo->prepare($query);
+            $stmt->execute($values);
             $data = $stmt->fetchAll(PDO::FETCH_ASSOC);
         }
 

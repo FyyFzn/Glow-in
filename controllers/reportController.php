@@ -23,7 +23,7 @@ try {
                 CASE 
                     WHEN r.reported_type = 'user' THEN target_u.username
                     WHEN r.reported_type = 'post' THEN LEFT(p.content, 100)
-                    WHEN r.reported_type = 'comment' THEN c.content
+                    WHEN r.reported_type = 'comment' THEN c.comment_text
                 END as reported_content
             FROM reports r
             LEFT JOIN users u ON r.reporter_id = u.id

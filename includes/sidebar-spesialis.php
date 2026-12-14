@@ -2,6 +2,9 @@
 $current_page = basename($_SERVER['PHP_SELF']);
 $sidebarDispName = $_SESSION['name'] ?? 'Spesialis';
 $sidebarAvatar = 'https://ui-avatars.com/api/?name=' . urlencode($sidebarDispName) . '&background=00a8ff&color=ffffff';
+$sidebarPagePrefix = $current_page === 'chat.php' ? 'spesialis/' : '';
+$sidebarChatHref = $current_page === 'chat.php' ? 'chat.php' : '../chat.php';
+$sidebarLogoutHref = $current_page === 'chat.php' ? 'logout.php' : '../logout.php';
 ?>
 <aside class="sidebar-left">
     <div class="logo">
@@ -10,17 +13,21 @@ $sidebarAvatar = 'https://ui-avatars.com/api/?name=' . urlencode($sidebarDispNam
     </div>
 
     <nav class="nav-menu">
-        <a href="index.php" class="nav-item <?= $current_page == 'index.php' ? 'active' : '' ?>">
+        <a href="<?= $sidebarPagePrefix ?>index.php" class="nav-item <?= $current_page == 'index.php' ? 'active' : '' ?>">
             <i class="fa-solid fa-gauge"></i>
             <span>Dashboard</span>
         </a>
-        <a href="schedule.php" class="nav-item <?= $current_page == 'schedule.php' ? 'active' : '' ?>">
+        <a href="<?= $sidebarPagePrefix ?>schedule.php" class="nav-item <?= $current_page == 'schedule.php' ? 'active' : '' ?>">
             <i class="fa-solid fa-calendar-check"></i>
             <span>Schedule</span>
         </a>
-        <a href="bookings.php" class="nav-item <?= $current_page == 'bookings.php' ? 'active' : '' ?>">
+        <a href="<?= $sidebarPagePrefix ?>bookings.php" class="nav-item <?= $current_page == 'bookings.php' ? 'active' : '' ?>">
             <i class="fa-solid fa-calendar-check"></i>
             <span>Bookings</span>
+        </a>
+        <a href="<?= $sidebarChatHref ?>" class="nav-item <?= $current_page == 'chat.php' ? 'active' : '' ?>">
+            <i class="fa-regular fa-envelope"></i>
+            <span>Chat</span>
         </a>
     </nav>
 
@@ -32,7 +39,7 @@ $sidebarAvatar = 'https://ui-avatars.com/api/?name=' . urlencode($sidebarDispNam
         </div>
     </div>
 
-    <a href="../logout.php" class="logout-btn">
+    <a href="<?= $sidebarLogoutHref ?>" class="logout-btn">
         <i class="fa-solid fa-right-from-bracket"></i>
         <span>Logout</span>
     </a>

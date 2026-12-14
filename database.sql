@@ -1,3 +1,5 @@
+-- Skema instalasi baru. CREATE TABLE IF NOT EXISTS tidak mengubah tabel yang sudah ada;
+-- database lama perlu diperbarui dengan ALTER TABLE yang sesuai sebelum memakai alur booking baru.
 CREATE DATABASE IF NOT EXISTS glowin_db;
 USE glowin_db;
 
@@ -19,7 +21,7 @@ CREATE TABLE IF NOT EXISTS users (
     profile_pos VARCHAR(50) DEFAULT '50% 50%',
     header_pos VARCHAR(50) DEFAULT '50% 50%',
     created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
-);
+) ENGINE=InnoDB;
 
 -- 4. Categories
 CREATE TABLE IF NOT EXISTS categories (
@@ -70,22 +72,33 @@ CREATE TABLE IF NOT EXISTS schedules (
     available_date DATE NOT NULL,
     start_time TIME NOT NULL,
     end_time TIME NOT NULL,
-    status ENUM('tersedia', 'dibooking') DEFAULT 'tersedia',
+    price_amount BIGINT UNSIGNED NOT NULL DEFAULT 0,
+    status ENUM('available', 'held', 'booked') NOT NULL DEFAULT 'available',
     created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    INDEX idx_schedules_availability (status, available_date, start_time),
     FOREIGN KEY (spesialis_id) REFERENCES users(id) ON DELETE CASCADE
-);
+) ENGINE=InnoDB;
 
 -- 7. Bookings
 CREATE TABLE IF NOT EXISTS bookings (
     id INT AUTO_INCREMENT PRIMARY KEY,
     postinger_id INT NOT NULL,
     schedule_id INT NOT NULL,
-    status ENUM('menunggu', 'disetujui', 'selesai', 'dibatalkan') DEFAULT 'menunggu',
+    status ENUM('pending_specialist', 'pending_payment', 'confirmed', 'completed', 'rejected', 'cancelled', 'expired', 'cancellation_requested') NOT NULL DEFAULT 'pending_specialist',
+    payment_status ENUM('unpaid', 'pending', 'paid', 'failed', 'expired', 'cancelled', 'refund_pending', 'refunded') NOT NULL DEFAULT 'unpaid',
+    price_amount BIGINT UNSIGNED NOT NULL,
+    platform_fee_rate_bps SMALLINT UNSIGNED NOT NULL,
+    platform_fee_amount BIGINT UNSIGNED NOT NULL,
+    total_amount BIGINT UNSIGNED NOT NULL,
+    specialist_response_deadline DATETIME DEFAULT NULL,
+    payment_deadline DATETIME DEFAULT NULL,
     notes TEXT,
     created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    INDEX idx_bookings_expiry (status, specialist_response_deadline, payment_deadline),
+    INDEX idx_bookings_schedule_status (schedule_id, status),
     FOREIGN KEY (postinger_id) REFERENCES users(id) ON DELETE CASCADE,
     FOREIGN KEY (schedule_id) REFERENCES schedules(id) ON DELETE CASCADE
-);
+) ENGINE=InnoDB;
 
 -- 8. Reports
 CREATE TABLE IF NOT EXISTS reports (

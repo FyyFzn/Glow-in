@@ -197,3 +197,122 @@
     font-size: 14px;
   }
 }
+
+.report-container {
+  width: min(100%, 760px);
+  margin: 0 auto;
+  padding: 48px 28px;
+}
+
+.report-card {
+  width: 100%;
+  padding: 32px;
+  border: 1px solid #e5e7eb;
+  border-radius: 20px;
+  background: #fff;
+  box-shadow: 0 8px 28px rgba(17, 24, 39, 0.06);
+}
+
+.report-title {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 24px;
+  color: #1f2937;
+  font-size: 26px;
+  line-height: 1.25;
+}
+
+.report-title i {
+  color: #ff6b00;
+  font-size: 22px;
+}
+
+.report-form .form-group {
+  gap: 8px;
+  margin-bottom: 20px;
+}
+
+.report-form .form-group label {
+  margin-bottom: 0;
+  color: #4b5563;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.report-form select,
+.report-form textarea {
+  width: 100%;
+  border: 1px solid #d1d5db;
+  border-radius: 12px;
+  background-color: #fff;
+  color: #1f2937;
+  font: inherit;
+}
+
+.report-form select {
+  min-height: 52px;
+}
+
+.report-form textarea {
+  min-height: 120px;
+  resize: vertical;
+}
+
+.report-form select:focus,
+.report-form textarea:focus {
+  border-color: #ff6b00;
+  outline: 3px solid rgba(255, 107, 0, 0.14);
+}
+
+.report-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+  margin-top: 28px;
+}
+
+.report-actions .btn-primary,
+.report-actions .btn-cancel {
+  min-height: 48px;
+}
+
+.report-actions .btn-cancel {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 10px 22px;
+  border-radius: 12px;
+  text-decoration: none;
+}
+
+.report-actions .btn-primary:focus-visible,
+.report-actions .btn-cancel:focus-visible {
+  outline: 3px solid rgba(255, 107, 0, 0.3);
+  outline-offset: 3px;
+}
+
+@media (max-width: 600px) {
+  .report-container {
+    padding: 24px 16px;
+  }
+
+  .report-card {
+    padding: 22px 18px;
+    border-radius: 16px;
+  }
+
+  .report-title {
+    font-size: 22px;
+  }
+
+  .report-actions {
+    align-items: stretch;
+  }
+
+  .report-actions .btn-primary,
+  .report-actions .btn-cancel {
+    flex: 1 1 140px;
+  }
+}

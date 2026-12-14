@@ -12,7 +12,7 @@ if (!isset($_SESSION['user_id'])) {
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Glow-in | Messages</title>
   <link rel="stylesheet" href="../assets/CSS/base.css?v=8">
-  <link rel="stylesheet" href="../assets/CSS/chat.css?v=2">
+  <link rel="stylesheet" href="../assets/CSS/chat.css?v=3">
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
 </head>
@@ -20,7 +20,13 @@ if (!isset($_SESSION['user_id'])) {
   <input type="checkbox" id="menu-toggle" class="hidden-checkbox">
 
     <div class="layout"> 
-<?php require_once '../includes/sidebar.php'; ?>
+<?php
+if (($_SESSION['role'] ?? '') === 'spesialis') {
+    require_once '../includes/sidebar-spesialis.php';
+} else {
+    require_once '../includes/sidebar.php';
+}
+?>
 
         <main class="main-content">
             <section class="messages-list-panel">
@@ -41,6 +47,7 @@ if (!isset($_SESSION['user_id'])) {
 
             <section class="chat-view-panel">
                 <header class="chat-header" id="chat-header-container" style="display: none;">
+                    <button class="back-to-chats" type="button" onclick="closeChat()" aria-label="Kembali ke daftar chat"><i class="fas fa-arrow-left"></i></button>
                     <div class="avatar online" id="chat-header-avatar"></div>
                     <div class="chat-header-info">
                         <div class="chat-name" id="chat-header-name">User</div>
@@ -66,12 +73,22 @@ if (!isset($_SESSION['user_id'])) {
     let activeChatUser = null;
     let activeChatName = '';
     let activeChatAvatar = '';
+    const escapeHtml = value => String(value ?? '').replace(/[&<>"']/g, char => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[char]));
+    const safeAvatar = value => /^https?:\/\//i.test(String(value || '')) ? String(value) : '../assets/img/default-avatar.png';
+
+    function setAvatarBackground(element, value) {
+        element.style.backgroundImage = `url("${encodeURI(safeAvatar(value))}")`;
+        element.style.backgroundSize = 'cover';
+    }
 
     function loadChatList() {
-        fetch('../controllers/followController.php?type=following', {
+        fetch('../controllers/messageController.php?action=contacts', {
             headers: { 'Authorization': 'Bearer ' + apiKey }
         })
-        .then(res => res.json())
+        .then(res => {
+            if (!res.ok) throw new Error('Gagal memuat daftar chat.');
+            return res.json();
+        })
         .then(data => {
             const container = document.getElementById('chat-list-container');
             if (data.error || !Array.isArray(data) || data.length === 0) {
@@ -81,17 +98,31 @@ if (!isset($_SESSION['user_id'])) {
             container.innerHTML = '';
             data.forEach(user => {
                 const displayName = user.name || user.username;
-                const avatar = user.profile_pic || 'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?auto=format&fit=crop&w=200&q=80';
-                const targetId = user.following_id || user.id;
-                container.innerHTML += `
-                <div class="chat-item" id="chat-item-${targetId}" onclick="openChat(${targetId}, '${displayName}', '${avatar}')">
-                    <div class="avatar" style="background-image: url('${avatar}'); background-size: cover;"></div>
+                const avatar = safeAvatar(user.profile_pic);
+                const targetId = Number(user.id);
+                const item = document.createElement('div');
+                item.className = 'chat-item';
+                item.id = `chat-item-${targetId}`;
+                item.innerHTML = `
+                    <div class="avatar"></div>
                     <div class="chat-info">
-                        <div class="chat-name">${displayName}</div>
-                        <div class="chat-preview">@${user.username}</div>
-                    </div>
-                </div>`;
+                        <div class="chat-name">${escapeHtml(displayName)}</div>
+                        <div class="chat-preview">${Number(user.is_booking_contact) === 1 ? 'Booking konsultasi · ' : ''}@${escapeHtml(user.username)}</div>
+                    </div>`;
+                setAvatarBackground(item.querySelector('.avatar'), avatar);
+                item.addEventListener('click', () => openChat(targetId, displayName, avatar));
+                container.appendChild(item);
             });
+
+            const requestedUserId = Number(new URLSearchParams(window.location.search).get('user_id'));
+            const requestedContact = data.find(user => Number(user.id) === requestedUserId);
+            if (requestedContact) {
+                openChat(Number(requestedContact.id), requestedContact.name || requestedContact.username, safeAvatar(requestedContact.profile_pic));
+            }
+        })
+        .catch(error => {
+            console.error(error);
+            document.getElementById('chat-list-container').innerHTML = '<p class="empty-state">Gagal memuat daftar chat</p>';
         });
     }
 
@@ -99,12 +130,12 @@ if (!isset($_SESSION['user_id'])) {
         activeChatUser = userId;
         activeChatName = userName;
         activeChatAvatar = userAvatar;
+        document.querySelector('.main-content').classList.add('chat-open');
 
         document.getElementById('chat-header-container').style.display = 'flex';
         document.getElementById('message-input-area').style.display = 'flex';
         document.getElementById('chat-header-name').innerText = userName;
-        document.getElementById('chat-header-avatar').style.backgroundImage = `url('${userAvatar}')`;
-        document.getElementById('chat-header-avatar').style.backgroundSize = 'cover';
+        setAvatarBackground(document.getElementById('chat-header-avatar'), userAvatar);
 
         document.querySelectorAll('.chat-item').forEach(item => {
             item.classList.remove('selected');
@@ -113,6 +144,14 @@ if (!isset($_SESSION['user_id'])) {
         if(activeItem) activeItem.classList.add('selected');
 
         loadMessages();
+    }
+
+    function closeChat() {
+        document.querySelector('.main-content').classList.remove('chat-open');
+        activeChatUser = null;
+        const url = new URL(window.location.href);
+        url.searchParams.delete('user_id');
+        window.history.replaceState({}, '', url);
     }
 
     function loadMessages() {
@@ -134,15 +173,15 @@ if (!isset($_SESSION['user_id'])) {
                 if (isOutgoing) {
                     conversationArea.innerHTML += `
                     <div class="message outgoing">
-                        <p>${msg.message}</p>
+                        <p>${escapeHtml(msg.message)}</p>
                         <div class="time">${time}</div>
                     </div>`;
                 } else {
                     conversationArea.innerHTML += `
                     <div class="message incoming">
-                        <div class="avatar-message" style="background-image: url('${activeChatAvatar}'); background-size: cover;"></div>
+                        <div class="avatar-message" style="background-image: url('${encodeURI(activeChatAvatar)}'); background-size: cover;"></div>
                         <div class="d-flex">
-                          <p>${msg.message}</p>
+                          <p>${escapeHtml(msg.message)}</p>
                           <div class="time">${time}</div>
                         </div>
                     </div>`;

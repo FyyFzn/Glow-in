@@ -267,6 +267,16 @@ body {
   flex-shrink: 0;
 }
 
+.back-to-chats {
+  display: none;
+  border: 0;
+  background: transparent;
+  color: var(--text-primary);
+  cursor: pointer;
+  font-size: 18px;
+  margin-right: 12px;
+}
+
 .chat-header .avatar {
   margin-right: 10px;
 }
@@ -467,6 +477,22 @@ body {
   .chat-view-panel {
     /* Sembunyikan Chat View secara default di mobile */
     display: none; 
+  }
+
+  .main-content.chat-open .messages-list-panel {
+    display: none;
+  }
+
+  .main-content.chat-open .chat-view-panel {
+    display: flex;
+    width: 100%;
+    min-height: 0;
+  }
+
+  .main-content.chat-open .back-to-chats {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
   }
 }
 

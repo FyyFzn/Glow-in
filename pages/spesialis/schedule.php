@@ -62,6 +62,11 @@ if (!isset($_SESSION['user_id']) || $_SESSION['role'] !== 'spesialis') {
                             <label>End Time</label>
                             <input type="time" name="end_time" required>
                         </div>
+                        <div class="form-group">
+                            <label>Harga Sesi (IDR)</label>
+                            <input type="number" name="price_amount" min="1" max="1000000000" step="1000" required>
+                        </div>
+                        <p>Slot minimal 3 jam dari sekarang. Fee platform awal 5,5% ditambahkan pada harga saat checkout.</p>
                         <button type="submit" class="btn btn-primary">Add Schedule</button>
                     </form>
                 </div>
@@ -79,7 +84,7 @@ if (!isset($_SESSION['user_id']) || $_SESSION['role'] !== 'spesialis') {
 
 <script>
     const apiKey = "<?= $_SESSION['api_key'] ?? '' ?>";
-    const spesialisId = <?= $_SESSION['user_id'] ?>;
+    const rupiah = new Intl.NumberFormat('id-ID', { style: 'currency', currency: 'IDR', maximumFractionDigits: 0 });
 
     async function loadSchedules() {
         const container = document.getElementById('schedules-container');
@@ -89,9 +94,9 @@ if (!isset($_SESSION['user_id']) || $_SESSION['role'] !== 'spesialis') {
                 headers: { 'Authorization': 'Bearer ' + apiKey }
             });
             const allSchedules = await res.json();
-            
-            // Filter for this specialist
-            const mySchedules = allSchedules.filter(s => s.spesialis_id == spesialisId);
+            if (!res.ok || !Array.isArray(allSchedules)) throw new Error('Gagal memuat jadwal.');
+
+            const mySchedules = allSchedules;
             
             container.innerHTML = '';
             
@@ -101,19 +106,20 @@ if (!isset($_SESSION['user_id']) || $_SESSION['role'] !== 'spesialis') {
             }
             
             for (const sched of mySchedules) {
-                const date = new Date(sched.available_date).toLocaleDateString('en-US', {
+                const date = new Date(`${sched.available_date}T00:00:00`).toLocaleDateString('id-ID', {
                     weekday: 'long', year: 'numeric', month: 'long', day: 'numeric'
                 });
-                
-                const statusBadge = sched.status === 'available' 
-                    ? '<span style="color:green">Available</span>' 
-                    : '<span style="color:gray">Booked</span>';
+                const statusLabels = { available: 'Tersedia', held: 'Menunggu respons/pembayaran', booked: 'Dipesan' };
+                const statusBadge = sched.status === 'available'
+                    ? `<span style="color:green">${statusLabels[sched.status]}</span>`
+                    : `<span style="color:gray">${statusLabels[sched.status] || sched.status}</span>`;
                 
                 container.innerHTML += `
                 <div class="schedule-item">
                     <div class="info">
                         <strong>${date}</strong><br>
-                        ${sched.start_time} - ${sched.end_time} · ${statusBadge}
+                        ${sched.start_time} - ${sched.end_time} · ${statusBadge}<br>
+                        Harga sesi: ${rupiah.format(Number(sched.price_amount || 0))}
                     </div>
                     <div class="actions">
                         ${sched.status === 'available' ? `
@@ -131,35 +137,36 @@ if (!isset($_SESSION['user_id']) || $_SESSION['role'] !== 'spesialis') {
     document.getElementById('addScheduleForm').addEventListener('submit', async (e) => {
         e.preventDefault();
         const formData = new FormData(e.target);
-        
-        const res = await fetch('../../controllers/scheduleController.php', {
-            method: 'POST',
-            headers: { 
-                'Authorization': 'Bearer ' + apiKey,
-                'Content-Type': 'application/json'
-            },
-            body: JSON.stringify({
-                spesialis_id: spesialisId,
-                available_date: formData.get('available_date'),
-                start_time: formData.get('start_time'),
-                end_time: formData.get('end_time'),
-                status: 'available'
-            })
-        });
-        
-        const data = await res.json();
-        if (data.success) {
-            alert('Schedule added!');
-            e.target.reset();
-            loadSchedules();
-        } else {
-            alert(data.error || 'Failed to add schedule.');
+        try {
+            const res = await fetch('../../controllers/scheduleController.php', {
+                method: 'POST',
+                headers: {
+                    'Authorization': 'Bearer ' + apiKey,
+                    'Content-Type': 'application/json'
+                },
+                body: JSON.stringify({
+                    available_date: formData.get('available_date'),
+                    start_time: formData.get('start_time'),
+                    end_time: formData.get('end_time'),
+                    price_amount: formData.get('price_amount')
+                })
+            });
+            const data = await res.json();
+            if (res.ok && data.success) {
+                alert('Jadwal berhasil ditambahkan.');
+                e.target.reset();
+                loadSchedules();
+            } else {
+                alert(data.error || 'Jadwal gagal ditambahkan.');
+            }
+        } catch (error) {
+            alert('Gagal menambahkan jadwal. Silakan coba lagi.');
         }
     });
 
     function deleteSchedule(id) {
         if (!confirm('Delete this schedule?')) return;
-        
+
         fetch('../../controllers/scheduleController.php?id=' + id, {
             method: 'DELETE',
             headers: { 'Authorization': 'Bearer ' + apiKey }
@@ -171,7 +178,8 @@ if (!isset($_SESSION['user_id']) || $_SESSION['role'] !== 'spesialis') {
             } else {
                 alert(data.error);
             }
-        });
+        })
+        .catch(() => alert('Gagal menghapus jadwal. Silakan coba lagi.'));
     }
 
     loadSchedules();
