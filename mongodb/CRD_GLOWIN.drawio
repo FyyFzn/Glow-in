@@ -1,0 +1,41 @@
+<?xml version='1.0' encoding='utf-8'?>
+<mxfile host="app.diagrams.net" agent="Junie" version="24.7.17" type="device">
+  <diagram id="glowin-crd-42" name="CRD Bab 4.2">
+    <mxGraphModel dx="1800" dy="1150" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1800" pageHeight="1150" math="0" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <mxCell id="title" value="&lt;div style=&quot;font-family:Arial;font-size:28px;font-weight:bold;color:#182B49&quot;&gt;Collection Relationship Diagram (CRD)&lt;/div&gt;&lt;div style=&quot;font-family:Arial;font-size:16px;color:#5C6E82&quot;&gt;Prototipe MongoDB GLOW-IN · kebutuhan informasi I-05, I-06, I-08, dan I-09&lt;/div&gt;" style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;whiteSpace=wrap;" vertex="1" parent="1">
+          <mxGeometry x="90" y="30" width="1600" height="100" as="geometry" />
+        </mxCell>
+        <mxCell id="posts" value="&lt;div style=&quot;font-family:Arial;font-size:23px;font-weight:bold;color:#ffffff;background-color:#28537C;padding:13px 17px&quot;&gt;posts&lt;/div&gt;&lt;div style=&quot;font-family:Arial;font-size:16px;font-weight:bold;color:#182B49;background-color:#EAF2FB;padding:9px 14px&quot;&gt;_id: ObjectId · dataset: string · sourcePostId: int&lt;/div&gt;&lt;div style=&quot;font-family:Arial;font-size:16px;font-weight:normal;color:#182B49;background-color:#FFFFFF;padding:9px 14px&quot;&gt;content: string · imageUrl: string/null · createdAt: date&lt;/div&gt;&lt;div style=&quot;font-family:Arial;font-size:16px;font-weight:normal;color:#182B49;background-color:#FFFFFF;padding:9px 14px&quot;&gt;isAnonymous: bool&lt;/div&gt;&lt;div style=&quot;font-family:Arial;font-size:16px;font-weight:bold;color:#182B49;background-color:#EAF5F0;padding:9px 14px&quot;&gt;author {sourceUserId, displayNameSnapshot, isAnonymous} · snapshot&lt;/div&gt;" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#CBD6E2;strokeWidth=2;align=left;verticalAlign=top;spacing=0;shadow=1;" vertex="1" parent="1">
+          <mxGeometry x="90" y="160" width="760" height="340" as="geometry" />
+        </mxCell>
+        <mxCell id="reports" value="&lt;div style=&quot;font-family:Arial;font-size:23px;font-weight:bold;color:#ffffff;background-color:#496D69;padding:13px 17px&quot;&gt;reports&lt;/div&gt;&lt;div style=&quot;font-family:Arial;font-size:16px;font-weight:bold;color:#182B49;background-color:#EAF2FB;padding:9px 14px&quot;&gt;_id: ObjectId · dataset: string · sourceReportId: int&lt;/div&gt;&lt;div style=&quot;font-family:Arial;font-size:16px;font-weight:bold;color:#182B49;background-color:#EAF5F0;padding:9px 14px&quot;&gt;reporter {sourceUserId, displayNameSnapshot} · snapshot&lt;/div&gt;&lt;div style=&quot;font-family:Arial;font-size:16px;font-weight:bold;color:#182B49;background-color:#EAF5F0;padding:9px 14px&quot;&gt;reportedTarget {type, sourceId, contentPreview} · polymorphic&lt;/div&gt;&lt;div style=&quot;font-family:Arial;font-size:16px;font-weight:normal;color:#182B49;background-color:#FFFFFF;padding:9px 14px&quot;&gt;reason: string · status: menunggu/diproses/selesai · createdAt: date&lt;/div&gt;" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#CBD6E2;strokeWidth=2;align=left;verticalAlign=top;spacing=0;shadow=1;" vertex="1" parent="1">
+          <mxGeometry x="950" y="160" width="760" height="360" as="geometry" />
+        </mxCell>
+        <mxCell id="comments" value="&lt;div style=&quot;font-family:Arial;font-size:23px;font-weight:bold;color:#ffffff;background-color:#3D6D8F;padding:13px 17px&quot;&gt;comments&lt;/div&gt;&lt;div style=&quot;font-family:Arial;font-size:16px;font-weight:bold;color:#182B49;background-color:#EAF2FB;padding:9px 14px&quot;&gt;_id: ObjectId · dataset: string · sourceCommentId: int&lt;/div&gt;&lt;div style=&quot;font-family:Arial;font-size:16px;font-weight:bold;color:#95520F;background-color:#FFF2E2;padding:9px 14px&quot;&gt;postId: ObjectId → posts._id · reference&lt;/div&gt;&lt;div style=&quot;font-family:Arial;font-size:16px;font-weight:bold;color:#182B49;background-color:#EAF5F0;padding:9px 14px&quot;&gt;author {sourceUserId, displayNameSnapshot, isAnonymous} · snapshot&lt;/div&gt;&lt;div style=&quot;font-family:Arial;font-size:16px;font-weight:normal;color:#182B49;background-color:#FFFFFF;padding:9px 14px&quot;&gt;content: string · createdAt: date&lt;/div&gt;" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#CBD6E2;strokeWidth=2;align=left;verticalAlign=top;spacing=0;shadow=1;" vertex="1" parent="1">
+          <mxGeometry x="90" y="700" width="760" height="300" as="geometry" />
+        </mxCell>
+        <mxCell id="likes" value="&lt;div style=&quot;font-family:Arial;font-size:23px;font-weight:bold;color:#ffffff;background-color:#6B638D;padding:13px 17px&quot;&gt;likes&lt;/div&gt;&lt;div style=&quot;font-family:Arial;font-size:16px;font-weight:bold;color:#182B49;background-color:#EAF2FB;padding:9px 14px&quot;&gt;_id: ObjectId · dataset: string&lt;/div&gt;&lt;div style=&quot;font-family:Arial;font-size:16px;font-weight:bold;color:#95520F;background-color:#FFF2E2;padding:9px 14px&quot;&gt;postId: ObjectId → posts._id · reference&lt;/div&gt;&lt;div style=&quot;font-family:Arial;font-size:16px;font-weight:normal;color:#182B49;background-color:#FFFFFF;padding:9px 14px&quot;&gt;sourceUserId: int · createdAt: date&lt;/div&gt;" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#CBD6E2;strokeWidth=2;align=left;verticalAlign=top;spacing=0;shadow=1;" vertex="1" parent="1">
+          <mxGeometry x="950" y="700" width="760" height="280" as="geometry" />
+        </mxCell>
+        <mxCell id="comments_posts" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#95520F;strokeWidth=2;endArrow=block;endFill=1;exitX=0.5;exitY=0;entryX=0.5;entryY=1;" edge="1" parent="1" source="comments" target="posts">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="likes_posts" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#95520F;strokeWidth=2;endArrow=block;endFill=1;exitX=0;exitY=0;entryX=1;entryY=1;" edge="1" parent="1" source="likes" target="posts">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="comments_label" value="&lt;div style=&quot;font-family:Arial;font-size:18px;font-weight:bold;color:#95520F&quot;&gt;N : 1&lt;/div&gt;&lt;div style=&quot;font-family:Arial;font-size:15px&quot;&gt;comments.postId → posts._id&lt;/div&gt;" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#E3C9A8;strokeWidth=1;align=left;verticalAlign=middle;spacing=10;fontColor=#182B49;" vertex="1" parent="1">
+          <mxGeometry x="105" y="545" width="340" height="72" as="geometry" />
+        </mxCell>
+        <mxCell id="likes_label" value="&lt;div style=&quot;font-family:Arial;font-size:18px;font-weight:bold;color:#95520F&quot;&gt;N : 1&lt;/div&gt;&lt;div style=&quot;font-family:Arial;font-size:15px&quot;&gt;likes.postId → posts._id&lt;/div&gt;" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#E3C9A8;strokeWidth=1;align=left;verticalAlign=middle;spacing=10;fontColor=#182B49;" vertex="1" parent="1">
+          <mxGeometry x="980" y="545" width="460" height="72" as="geometry" />
+        </mxCell>
+        <mxCell id="legend" value="&lt;div style=&quot;font-family:Arial;font-size:15px;color:#182B49&quot;&gt;Warna: biru = ID/kunci · hijau = snapshot embedded · jingga = referensi antarcollection&lt;/div&gt;&lt;div style=&quot;font-family:Arial;font-size:15px;color:#5C6E82&quot;&gt;Panah menunjuk ke posts._id. reportedTarget adalah rujukan polimorfik; source*Id bukan FK lintas database.&lt;/div&gt;" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#CBD6E2;align=left;verticalAlign=middle;spacing=14;fontColor=#182B49;" vertex="1" parent="1">
+          <mxGeometry x="90" y="1030" width="1620" height="90" as="geometry" />
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>
